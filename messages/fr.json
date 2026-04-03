@@ -1,0 +1,116 @@
+{
+  "Index": {
+    "title": "Trouvez les meilleurs restaurants au Maroc",
+    "search": "Rechercher un restaurant ou un plat",
+    "filters": {
+      "fastFood": "Fast Food",
+      "healthy": "Sain",
+      "desserts": "Desserts",
+      "traditional": "Traditionnel"
+    }
+  },
+  "Common": {
+    "appName": "Tablein",
+    "loading": "Chargement...",
+    "error": "Une erreur est survenue",
+    "retry": "Réessayer",
+    "close": "Fermer",
+    "confirm": "Confirmer",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "back": "Retour",
+    "share": "Partager",
+    "call": "Appeler",
+    "openNow": "Ouvert maintenant",
+    "closedNow": "Fermé en ce moment",
+    "rating": "Note",
+    "reviews": "avis",
+    "price": "Prix",
+    "perPerson": "/ pers.",
+    "from": "à partir de",
+    "mad": "MAD"
+  },
+  "Navigation": {
+    "home": "Accueil",
+    "restaurants": "Restaurants",
+    "pricing": "Tarifs",
+    "login": "Connexion",
+    "register": "S'inscrire",
+    "dashboard": "Tableau de bord",
+    "logout": "Déconnexion"
+  },
+  "Search": {
+    "placeholder": "Couscous, sushi, burger... ou \"repas < 100 dh\"",
+    "noResults": "Aucun restaurant trouvé",
+    "noResultsHint": "Essayez d'autres mots-clés ou retirez des filtres",
+    "results": "{count} restaurant(s) trouvé(s)",
+    "filters": "Filtres",
+    "sort": "Trier par",
+    "zone": "Quartier",
+    "cuisine": "Cuisine",
+    "budget": "Budget",
+    "openNow": "Ouvert maintenant",
+    "minRating": "Note minimum",
+    "allCuisines": "Toutes les cuisines",
+    "allZones": "Tous les quartiers",
+    "allBudgets": "Tous les budgets"
+  },
+  "Restaurant": {
+    "reserve": "Réserver une table",
+    "reserveWhatsApp": "Réserver via WhatsApp",
+    "orderWhatsApp": "Commander via WhatsApp",
+    "menu": "Menu",
+    "reviews": "Avis clients",
+    "location": "Localisation",
+    "hours": "Horaires d'ouverture",
+    "shareRestaurant": "Partager ce restaurant",
+    "noMenu": "Menu non encore ajouté",
+    "ownerCta": "Vous êtes le propriétaire ?",
+    "ownerCtaHint": "Ajoutez votre menu et recevez des commandes",
+    "addMenu": "Ajouter mon menu"
+  },
+  "Reservation": {
+    "title": "Réserver via WhatsApp",
+    "persons": "Nombre de personnes",
+    "date": "Date",
+    "time": "Heure",
+    "name": "Votre prénom (optionnel)",
+    "confirm": "Ouvrir WhatsApp",
+    "personsSuffix": "personne(s)",
+    "messagePre": "Bonjour {name}, je souhaite réserver une table pour {persons} personne(s) le {date} à {time}. Merci !"
+  },
+  "Auth": {
+    "login": "Connexion",
+    "register": "Créer un compte",
+    "email": "Email",
+    "password": "Mot de passe",
+    "forgotPassword": "Mot de passe oublié ?",
+    "noAccount": "Pas encore de compte ?",
+    "hasAccount": "Déjà un compte ?",
+    "loginError": "Email ou mot de passe incorrect",
+    "registerSuccess": "Compte créé avec succès"
+  },
+  "Dashboard": {
+    "title": "Tableau de bord",
+    "overview": "Vue d'ensemble",
+    "reservations": "Réservations",
+    "orders": "Commandes",
+    "menu": "Menu",
+    "settings": "Paramètres",
+    "billing": "Facturation",
+    "import": "Import AI",
+    "notifications": "Notifications",
+    "noNotifications": "Aucune notification",
+    "markAllRead": "Tout marquer comme lu"
+  },
+  "Pricing": {
+    "title": "Tarifs simples et transparents",
+    "subtitle": "Commencez gratuitement. Passez au Pro quand vous êtes prêt.",
+    "free": "Gratuit",
+    "pro": "Pro",
+    "perMonth": "/ mois",
+    "getStarted": "Commencer gratuitement",
+    "upgradePro": "Passer au Pro",
+    "mostPopular": "Le plus populaire"
+  }
+}

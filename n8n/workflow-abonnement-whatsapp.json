@@ -1,0 +1,156 @@
+{
+  "name": "Tablein — Abonnement WhatsApp",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tablein-subscription",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook — Activation abonnement",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"received\": true }",
+        "options": {}
+      },
+      "id": "respond-immediately",
+      "name": "Répondre OK (immédiat)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [460, 180]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Préparer les données pour les messages WhatsApp\nconst data = $input.first().json.body;\n\nconst restaurantName = data.restaurant_name;\nconst phone = data.phone?.replace(/[^0-9]/g, '');\nconst plan = (data.plan || 'pro').toUpperCase();\nconst amount = data.amount || 599;\nconst activatedAt = new Date(data.activated_at || new Date());\nconst expiresAt = new Date(data.expires_at);\n\n// Format phone marocain → international\nlet phoneIntl = phone;\nif (phone.startsWith('0')) {\n  phoneIntl = '212' + phone.slice(1);\n} else if (!phone.startsWith('212')) {\n  phoneIntl = '212' + phone;\n}\n\n// Date expiration lisible\nconst expiryFormatted = expiresAt.toLocaleDateString('fr-MA', {\n  day: '2-digit', month: 'long', year: 'numeric'\n});\n\n// Date rappel = J-1 avant expiration\nconst reminderDate = new Date(expiresAt);\nreminderDate.setDate(reminderDate.getDate() - 1);\nreminderDate.setHours(10, 0, 0, 0); // 10h du matin\n\n// Date relance = J+3 après expiration\nconst followUpDate = new Date(expiresAt);\nfollowUpDate.setDate(followUpDate.getDate() + 3);\nfollowUpDate.setHours(10, 0, 0, 0);\n\nreturn [{\n  json: {\n    phone: phoneIntl,\n    restaurantName,\n    plan,\n    amount,\n    expiryFormatted,\n    reminderDate: reminderDate.toISOString(),\n    followUpDate: followUpDate.toISOString(),\n    \n    // Message 1 : Confirmation d'activation (envoyé immédiatement)\n    msgConfirmation: `✅ Bonjour ! Votre abonnement Tablein *${plan}* a été activé pour *${restaurantName}*.\\n\\n💰 Montant réglé : *${amount} MAD/mois*\\n📅 Expire le : *${expiryFormatted}*\\n\\nMerci pour votre confiance ! 🙏\\n\\nPour toute question : WhatsApp ou appel direct.`,\n    \n    // Message 2 : Rappel J-1\n    msgReminder: `⏰ Rappel — *${restaurantName}*\\n\\nVotre abonnement Tablein *${plan}* expire *demain*.\\n\\n💳 Renouvellement : *${amount} MAD*\\n\\nPour continuer à recevoir vos commandes et réservations, renouvelez maintenant :\\n👉 Virement ou cash à notre équipe\\n\\nContactez-nous pour renouveler 👇`,\n    \n    // Message 3 : Relance J+3 (si pas renouvelé)\n    msgFollowUp: `🔴 *${restaurantName}* — Abonnement expiré\\n\\nVotre abonnement Tablein est *expiré depuis 3 jours*.\\n\\nVos clients ne peuvent plus commander ni réserver en ligne.\\n\\n💡 Réactivez pour seulement *${amount} MAD/mois*\\n\\nContactez-nous maintenant pour ne pas perdre vos commandes 👇`\n  }\n}];"
+      },
+      "id": "prepare-data",
+      "name": "Préparer données & messages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 380]
+    },
+    {
+      "parameters": {
+        "url": "https://api.ultramsg.com/{{ $env.ULTRAMSG_INSTANCE }}/messages/chat",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "token", "value": "={{ $env.ULTRAMSG_TOKEN }}" },
+            { "name": "to", "value": "={{ $json.phone }}" },
+            { "name": "body", "value": "={{ $json.msgConfirmation }}" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "whatsapp-confirmation",
+      "name": "WhatsApp — Confirmation activation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [700, 380]
+    },
+    {
+      "parameters": {
+        "resume": "specificTime",
+        "dateTime": "={{ $json.reminderDate }}"
+      },
+      "id": "wait-until-reminder",
+      "name": "Attendre jusqu'à J-1",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [920, 380],
+      "webhookId": "wait-reminder-id"
+    },
+    {
+      "parameters": {
+        "url": "https://api.ultramsg.com/{{ $env.ULTRAMSG_INSTANCE }}/messages/chat",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "token", "value": "={{ $env.ULTRAMSG_TOKEN }}" },
+            { "name": "to", "value": "={{ $json.phone }}" },
+            { "name": "body", "value": "={{ $json.msgReminder }}" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "whatsapp-reminder",
+      "name": "WhatsApp — Rappel J-1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1140, 380]
+    },
+    {
+      "parameters": {
+        "resume": "specificTime",
+        "dateTime": "={{ $json.followUpDate }}"
+      },
+      "id": "wait-until-followup",
+      "name": "Attendre J+3 après expiration",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [1360, 380],
+      "webhookId": "wait-followup-id"
+    },
+    {
+      "parameters": {
+        "url": "https://api.ultramsg.com/{{ $env.ULTRAMSG_INSTANCE }}/messages/chat",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "token", "value": "={{ $env.ULTRAMSG_TOKEN }}" },
+            { "name": "to", "value": "={{ $json.phone }}" },
+            { "name": "body", "value": "={{ $json.msgFollowUp }}" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "whatsapp-followup",
+      "name": "WhatsApp — Relance J+3",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1580, 380]
+    }
+  ],
+  "connections": {
+    "Webhook — Activation abonnement": {
+      "main": [
+        [
+          { "node": "Répondre OK (immédiat)", "type": "main", "index": 0 },
+          { "node": "Préparer données & messages", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Préparer données & messages": {
+      "main": [[{ "node": "WhatsApp — Confirmation activation", "type": "main", "index": 0 }]]
+    },
+    "WhatsApp — Confirmation activation": {
+      "main": [[{ "node": "Attendre jusqu'à J-1", "type": "main", "index": 0 }]]
+    },
+    "Attendre jusqu'à J-1": {
+      "main": [[{ "node": "WhatsApp — Rappel J-1", "type": "main", "index": 0 }]]
+    },
+    "WhatsApp — Rappel J-1": {
+      "main": [[{ "node": "Attendre J+3 après expiration", "type": "main", "index": 0 }]]
+    },
+    "Attendre J+3 après expiration": {
+      "main": [[{ "node": "WhatsApp — Relance J+3", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "staticData": null,
+  "tags": ["tablein", "abonnement", "whatsapp"],
+  "triggerCount": 1,
+  "updatedAt": "2026-03-25T00:00:00.000Z",
+  "versionId": "1"
+}

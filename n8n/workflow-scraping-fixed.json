@@ -1,0 +1,117 @@
+{
+  "name": "Tablein — Scraping Mensuel Restaurants Casa",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "months", "minutesInterval": 1 }] }
+      },
+      "name": "Chaque mois",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300],
+      "id": "schedule-1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const queries = [\n  'restaurants Casablanca Maroc',\n  'fast food Casablanca Maroc',\n  'burger Casablanca Maroc',\n  'pizza Casablanca Maroc',\n  'restaurant Maarif Casablanca',\n  'restaurant Ain Diab Casablanca',\n  'restaurant Habous Casablanca',\n  'restaurant marocain Casablanca'\n];\nreturn queries.map(q => ({ json: { query: q } }));"
+      },
+      "name": "Liste des recherches",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300],
+      "id": "code-1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/compass~crawler-google-places/runs?token={{APIFY_API_TOKEN}}",
+        "sendBody": true,
+        "contentType": "json",
+        "jsonBody": "={\n  \"searchStringsArray\": [\"{{ $json.query }}\"],\n  \"maxCrawledPlacesPerSearch\": 50,\n  \"language\": \"fr\",\n  \"includeHistogram\": false,\n  \"includeOpeningHours\": false,\n  \"includePeopleAlsoSearch\": false,\n  \"maxImages\": 2\n}",
+        "options": {}
+      },
+      "name": "Démarrer Apify",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 300],
+      "id": "http-start"
+    },
+    {
+      "parameters": {
+        "amount": 5,
+        "unit": "minutes"
+      },
+      "name": "Attendre 5 min",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [900, 300],
+      "id": "wait-1"
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://api.apify.com/v2/actor-runs/' + $('Démarrer Apify').item.json.data.id + '?token={{APIFY_API_TOKEN}}' }}",
+        "options": {}
+      },
+      "name": "Vérifier statut",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1120, 300],
+      "id": "http-status"
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://api.apify.com/v2/datasets/' + $json.data.defaultDatasetId + '/items?token={{APIFY_API_TOKEN}}&format=json' }}",
+        "options": {}
+      },
+      "name": "Récupérer résultats",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1340, 300],
+      "id": "http-results"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst PLATFORM_OWNER_ID = '00000000-0000-0000-0000-000000000001';\nconst cuisineMap = {\n  'marocain':'Marocain','moroccan':'Marocain','burger':'Burger',\n  'pizza':'Pizza','pizzeria':'Pizza','sushi':'Sushi','libanais':'Libanais',\n  'fast food':'Fast Food','fast-food':'Fast Food','végétarien':'Végétarien'\n};\nconst priceMap={'$':80,'$$':150,'$$$':300,'$$$$':500};\nconst restaurants=[];\nfor(const item of items){\n  const place=item.json;\n  const cat=(place.categoryName||'').toLowerCase();\n  const isResto=['restaurant','café','cafe','brasserie','fast food','pizzeria','burger','snack','grill','traiteur'].some(k=>cat.includes(k));\n  if(!isResto||!place.title)continue;\n  const name=place.title.trim();\n  const slug=name.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'')+'-'+Math.random().toString(36).slice(2,5);\n  const allCat=[place.categoryName,...(place.categories||[])].join(' ').toLowerCase();\n  const tags=[];\n  for(const[key,val]of Object.entries(cuisineMap)){if(allCat.includes(key)&&!tags.includes(val))tags.push(val);}\n  const address=place.address||'';\n  let city='Casablanca';\n  for(const c of ['Casablanca','Rabat','Marrakech','Tanger','Agadir']){if(address.toLowerCase().includes(c.toLowerCase())){city=c;break;}}\n  restaurants.push({json:{owner_id:PLATFORM_OWNER_ID,name,slug,description:place.description||place.editorialSummary||null,phone:place.phone||null,address:address||null,city,cuisine_tags:tags.length?tags:['Marocain'],avg_price_mad:place.price?(priceMap[place.price]||null):null,rating:place.totalScore?Math.min(5,place.totalScore):null,reviews_count:place.reviewsCount||0,image_url:place.imageUrl||(place.images&&place.images[0]?place.images[0].imageUrl:null),latitude:place.location?place.location.lat:null,longitude:place.location?place.location.lng:null,is_active:true}});\n}\nreturn restaurants;"
+      },
+      "name": "Préparer données",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1560, 300],
+      "id": "code-2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://jecysqnbvmprcmkmfxwj.supabase.co/rest/v1/restaurants",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "apikey", "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImplY3lzcW5idm1wcmNta21meHdqIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3NDI3NTA0MSwiZXhwIjoyMDg5ODUxMDQxfQ.g4l0z1YwB9Cbze0JOvLN056qfbb0oSbAZpWbJEQsJ0g" },
+            { "name": "Authorization", "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImplY3lzcW5idm1wcmNta21meHdqIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3NDI3NTA0MSwiZXhwIjoyMDg5ODUxMDQxfQ.g4l0z1YwB9Cbze0JOvLN056qfbb0oSbAZpWbJEQsJ0g" },
+            { "name": "Content-Type", "value": "application/json" },
+            { "name": "Prefer", "value": "resolution=ignore-duplicates" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {}
+      },
+      "name": "Sauvegarder Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1780, 300],
+      "id": "http-supabase"
+    }
+  ],
+  "connections": {
+    "Chaque mois": { "main": [[{ "node": "Liste des recherches", "type": "main", "index": 0 }]] },
+    "Liste des recherches": { "main": [[{ "node": "Démarrer Apify", "type": "main", "index": 0 }]] },
+    "Démarrer Apify": { "main": [[{ "node": "Attendre 5 min", "type": "main", "index": 0 }]] },
+    "Attendre 5 min": { "main": [[{ "node": "Vérifier statut", "type": "main", "index": 0 }]] },
+    "Vérifier statut": { "main": [[{ "node": "Récupérer résultats", "type": "main", "index": 0 }]] },
+    "Récupérer résultats": { "main": [[{ "node": "Préparer données", "type": "main", "index": 0 }]] },
+    "Préparer données": { "main": [[{ "node": "Sauvegarder Supabase", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

@@ -1,0 +1,144 @@
+{
+  "name": "Tablein — Scraping Mensuel Restaurants Casa",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "months", "minutesInterval": 1 }] }
+      },
+      "name": "Chaque mois",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const queries = [\n  'restaurants Casablanca Maroc',\n  'fast food Casablanca Maroc',\n  'burger Casablanca Maroc',\n  'pizza Casablanca Maroc',\n  'restaurant Maarif Casablanca',\n  'restaurant Ain Diab Casablanca',\n  'restaurant Anfa Casablanca',\n  'restaurant Habous Casablanca',\n  'restaurant marocain Casablanca',\n  'café restaurant Casablanca'\n];\nreturn queries.map(q => ({ json: { query: q } }));"
+      },
+      "name": "Liste des recherches",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/compass~crawler-google-places/runs",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [{ "name": "token", "value": "={{ $env.APIFY_API_TOKEN }}" }]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "searchStringsArray", "value": "={{ [$json.query] }}" },
+            { "name": "maxCrawledPlacesPerSearch", "value": "50" },
+            { "name": "language", "value": "fr" },
+            { "name": "includeHistogram", "value": "false" },
+            { "name": "includeOpeningHours", "value": "false" },
+            { "name": "maxImages", "value": "2" }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Démarrer Apify",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "amount": 5,
+        "unit": "minutes"
+      },
+      "name": "Attendre 5 min",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.apify.com/v2/actor-runs/{{ $('Démarrer Apify').item.json.data.id }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [{ "name": "token", "value": "={{ $env.APIFY_API_TOKEN }}" }]
+        },
+        "options": {}
+      },
+      "name": "Vérifier statut",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1120, 300]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.apify.com/v2/datasets/{{ $json.data.defaultDatasetId }}/items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "token", "value": "={{ $env.APIFY_API_TOKEN }}" },
+            { "name": "format", "value": "json" }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Récupérer résultats",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1340, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst PLATFORM_OWNER_ID = '00000000-0000-0000-0000-000000000001';\n\nconst cuisineMap = {\n  'marocain': 'Marocain', 'moroccan': 'Marocain',\n  'burger': 'Burger', 'pizza': 'Pizza', 'pizzeria': 'Pizza',\n  'sushi': 'Sushi', 'libanais': 'Libanais',\n  'fast food': 'Fast Food', 'fast-food': 'Fast Food',\n  'végétarien': 'Végétarien', 'seafood': 'Fruits de mer'\n};\n\nconst priceMap = { '$': 80, '$$': 150, '$$$': 300, '$$$$': 500 };\n\nconst restaurants = [];\nfor (const item of items) {\n  const place = item.json;\n  const cat = (place.categoryName || '').toLowerCase();\n  const isResto = ['restaurant','café','cafe','brasserie','fast food','pizzeria','burger','snack','grill'].some(k => cat.includes(k));\n  if (!isResto || !place.title) continue;\n\n  const name = place.title.trim();\n  const slug = name.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') + '-' + Math.random().toString(36).slice(2, 5);\n\n  const allCat = [place.categoryName, ...(place.categories || [])].join(' ').toLowerCase();\n  const tags = [];\n  for (const [key, val] of Object.entries(cuisineMap)) {\n    if (allCat.includes(key) && !tags.includes(val)) tags.push(val);\n  }\n\n  const address = place.address || '';\n  let city = 'Casablanca';\n  for (const c of ['Casablanca','Rabat','Marrakech','Tanger','Agadir']) {\n    if (address.toLowerCase().includes(c.toLowerCase())) { city = c; break; }\n  }\n\n  restaurants.push({\n    json: {\n      owner_id: PLATFORM_OWNER_ID,\n      name,\n      slug,\n      description: place.description || place.editorialSummary || null,\n      phone: place.phone || null,\n      address: address || null,\n      city,\n      cuisine_tags: tags.length ? tags : ['Marocain'],\n      avg_price_mad: place.price ? (priceMap[place.price] || null) : null,\n      rating: place.totalScore ? Math.min(5, place.totalScore) : null,\n      reviews_count: place.reviewsCount || 0,\n      image_url: place.imageUrl || (place.images && place.images[0] ? place.images[0].imageUrl : null),\n      latitude: place.location ? place.location.lat : null,\n      longitude: place.location ? place.location.lng : null,\n      is_active: true\n    }\n  });\n}\n\nreturn restaurants;"
+      },
+      "name": "Préparer données",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1560, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.NEXT_PUBLIC_SUPABASE_URL }}/rest/v1/restaurants",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "apikey", "value": "={{ $env.SUPABASE_SERVICE_ROLE_KEY }}" },
+            { "name": "Authorization", "value": "=Bearer {{ $env.SUPABASE_SERVICE_ROLE_KEY }}" },
+            { "name": "Content-Type", "value": "application/json" },
+            { "name": "Prefer", "value": "resolution=ignore-duplicates" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {}
+      },
+      "name": "Sauvegarder dans Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1780, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const allItems = $input.all();\nconst total = allItems.length;\nreturn [{ json: { message: `✅ Scraping mensuel terminé: ${total} restaurants traités`, total } }];"
+      },
+      "name": "Résumé",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2000, 300]
+    }
+  ],
+  "connections": {
+    "Chaque mois": { "main": [[{ "node": "Liste des recherches", "type": "main", "index": 0 }]] },
+    "Liste des recherches": { "main": [[{ "node": "Démarrer Apify", "type": "main", "index": 0 }]] },
+    "Démarrer Apify": { "main": [[{ "node": "Attendre 5 min", "type": "main", "index": 0 }]] },
+    "Attendre 5 min": { "main": [[{ "node": "Vérifier statut", "type": "main", "index": 0 }]] },
+    "Vérifier statut": { "main": [[{ "node": "Récupérer résultats", "type": "main", "index": 0 }]] },
+    "Récupérer résultats": { "main": [[{ "node": "Préparer données", "type": "main", "index": 0 }]] },
+    "Préparer données": { "main": [[{ "node": "Sauvegarder dans Supabase", "type": "main", "index": 0 }]] },
+    "Sauvegarder dans Supabase": { "main": [[{ "node": "Résumé", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

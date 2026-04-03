@@ -1,0 +1,12 @@
+{
+  "Index": {
+    "title": "Welcome to our Restaurant Marketplace",
+    "search": "Search for a restaurant or dish",
+    "filters": {
+      "fastFood": "Fast Food",
+      "healthy": "Healthy",
+      "desserts": "Desserts",
+      "traditional": "Traditional"
+    }
+  }
+}

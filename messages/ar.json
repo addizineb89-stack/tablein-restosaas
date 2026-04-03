@@ -1,0 +1,116 @@
+{
+  "Index": {
+    "title": "اكتشف أفضل المطاعم في المغرب",
+    "search": "ابحث عن مطعم أو طبق",
+    "filters": {
+      "fastFood": "وجبات سريعة",
+      "healthy": "صحي",
+      "desserts": "حلويات",
+      "traditional": "تقليدي"
+    }
+  },
+  "Common": {
+    "appName": "Tablein",
+    "loading": "جار التحميل...",
+    "error": "حدث خطأ",
+    "retry": "إعادة المحاولة",
+    "close": "إغلاق",
+    "confirm": "تأكيد",
+    "cancel": "إلغاء",
+    "save": "حفظ",
+    "back": "رجوع",
+    "share": "مشاركة",
+    "call": "اتصال",
+    "openNow": "مفتوح الآن",
+    "closedNow": "مغلق حالياً",
+    "rating": "التقييم",
+    "reviews": "تقييم",
+    "price": "السعر",
+    "perPerson": "/ شخص",
+    "from": "ابتداءً من",
+    "mad": "درهم"
+  },
+  "Navigation": {
+    "home": "الرئيسية",
+    "restaurants": "المطاعم",
+    "pricing": "الأسعار",
+    "login": "تسجيل الدخول",
+    "register": "إنشاء حساب",
+    "dashboard": "لوحة التحكم",
+    "logout": "تسجيل الخروج"
+  },
+  "Search": {
+    "placeholder": "كسكس، سوشي، برجر...",
+    "noResults": "لا توجد مطاعم",
+    "noResultsHint": "جرب كلمات مختلفة أو قم بإزالة بعض الفلاتر",
+    "results": "تم العثور على {count} مطعم",
+    "filters": "الفلاتر",
+    "sort": "ترتيب حسب",
+    "zone": "الحي",
+    "cuisine": "نوع المطبخ",
+    "budget": "الميزانية",
+    "openNow": "مفتوح الآن",
+    "minRating": "أدنى تقييم",
+    "allCuisines": "جميع المطابخ",
+    "allZones": "جميع الأحياء",
+    "allBudgets": "جميع الميزانيات"
+  },
+  "Restaurant": {
+    "reserve": "حجز طاولة",
+    "reserveWhatsApp": "الحجز عبر واتساب",
+    "orderWhatsApp": "الطلب عبر واتساب",
+    "menu": "القائمة",
+    "reviews": "آراء العملاء",
+    "location": "الموقع",
+    "hours": "ساعات العمل",
+    "shareRestaurant": "مشاركة المطعم",
+    "noMenu": "لم يتم إضافة القائمة بعد",
+    "ownerCta": "هل أنت صاحب المطعم؟",
+    "ownerCtaHint": "أضف قائمتك واستقبل الطلبات",
+    "addMenu": "إضافة القائمة"
+  },
+  "Reservation": {
+    "title": "الحجز عبر واتساب",
+    "persons": "عدد الأشخاص",
+    "date": "التاريخ",
+    "time": "الوقت",
+    "name": "اسمك (اختياري)",
+    "confirm": "فتح واتساب",
+    "personsSuffix": "شخص",
+    "messagePre": "مرحباً {name}، أرغب في حجز طاولة لـ {persons} شخص بتاريخ {date} الساعة {time}. شكراً!"
+  },
+  "Auth": {
+    "login": "تسجيل الدخول",
+    "register": "إنشاء حساب",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "forgotPassword": "نسيت كلمة المرور؟",
+    "noAccount": "ليس لديك حساب؟",
+    "hasAccount": "لديك حساب بالفعل؟",
+    "loginError": "البريد الإلكتروني أو كلمة المرور غير صحيحة",
+    "registerSuccess": "تم إنشاء الحساب بنجاح"
+  },
+  "Dashboard": {
+    "title": "لوحة التحكم",
+    "overview": "نظرة عامة",
+    "reservations": "الحجوزات",
+    "orders": "الطلبات",
+    "menu": "القائمة",
+    "settings": "الإعدادات",
+    "billing": "الفواتير",
+    "import": "استيراد AI",
+    "notifications": "الإشعارات",
+    "noNotifications": "لا توجد إشعارات",
+    "markAllRead": "تحديد الكل كمقروء"
+  },
+  "Pricing": {
+    "title": "أسعار بسيطة وشفافة",
+    "subtitle": "ابدأ مجاناً. انتقل إلى Pro عندما تكون مستعداً.",
+    "free": "مجاني",
+    "pro": "Pro",
+    "perMonth": "/ شهر",
+    "getStarted": "ابدأ مجاناً",
+    "upgradePro": "الترقية إلى Pro",
+    "mostPopular": "الأكثر شعبية"
+  }
+}
