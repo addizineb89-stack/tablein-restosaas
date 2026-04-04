@@ -2,9 +2,10 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
-import { Search, MapPin, Star, ChevronRight, ArrowRight, UtensilsCrossed } from 'lucide-react'
+import { Search, MapPin, Star, ChevronRight, ArrowRight } from 'lucide-react'
 import { createClient } from '@/lib/supabase'
 import BottomNav from '@/components/BottomNav'
+import RestaurantImage from '@/components/RestaurantImage'
 
 const CITIES_CONFIG = [
   { name: 'Casablanca', slug: 'casablanca', emoji: '🏙️', cityName: 'Casablanca' },
@@ -195,11 +196,13 @@ export default function HomePage() {
                 <Link key={r.id} href={`/${locale}/restaurant/${r.id}`}
                   className="bg-zinc-900 border border-zinc-800 hover:border-zinc-700 rounded-2xl overflow-hidden transition group">
                   <div className="aspect-video bg-zinc-800 relative overflow-hidden">
-                    {r.image_url
-                      // eslint-disable-next-line @next/next/no-img-element
-                      ? <img src={r.image_url} alt={r.name} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-                      : <div className="w-full h-full flex items-center justify-center"><UtensilsCrossed size={32} className="text-zinc-700" /></div>
-                    }
+                    <RestaurantImage
+                      src={r.image_url}
+                      alt={r.name}
+                      id={r.id}
+                      cuisineTags={r.cuisine_tags}
+                      className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                    />
                     {r.rating > 0 && (
                       <div className="absolute top-2 right-2 bg-black/60 text-yellow-400 text-xs font-bold px-2 py-1 rounded-lg flex items-center gap-1">
                         <Star size={10} fill="currentColor" />{r.rating}

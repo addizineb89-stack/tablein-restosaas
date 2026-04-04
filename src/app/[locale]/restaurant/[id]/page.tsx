@@ -3,6 +3,7 @@
 import React, { use, useEffect, useState, useCallback, useRef } from 'react'
 import { Star, MapPin, Clock, ArrowLeft, Phone, ShoppingBag, Search, Sparkles, X, MessageSquare, Loader2, ThumbsUp, Navigation, ExternalLink, ChefHat, UserCheck } from 'lucide-react'
 import BottomNav from '@/components/BottomNav'
+import { getCuisineFallback } from '@/components/RestaurantImage'
 import FavoriteButton from '@/components/FavoriteButton'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
@@ -246,22 +247,21 @@ export default function RestaurantPage({ params }: { params: Promise<{ id: strin
     'Fast Food': ['https://images.unsplash.com/photo-1562059390-a761a084768e?w=1200&q=80','https://images.unsplash.com/photo-1606755962773-d324e9a13086?w=1200&q=80'],
   }
 
-  // Build photo gallery: real photos first, then Unsplash fallbacks, then local SVG
+  // Build photo gallery: real photos first, then Unsplash fallbacks
   const photoGallery: string[] = []
   if (restaurant.image_url) photoGallery.push(restaurant.image_url)
   if (restaurant.cover_url && restaurant.cover_url !== restaurant.image_url) photoGallery.push(restaurant.cover_url)
 
   if (photoGallery.length < 3) {
     const tag = (restaurant.cuisine_tags ?? []).find(t => PLACEHOLDER_SVG[t]) || ''
-    // Add Unsplash extras
     const extras = CUISINE_EXTRAS[tag] || []
     for (const e of extras) {
       if (photoGallery.length >= 3) break
       photoGallery.push(e)
     }
-    // If still empty, use local SVG placeholder
+    // Final fallback: cuisine-based Unsplash
     if (photoGallery.length === 0) {
-      photoGallery.push(PLACEHOLDER_SVG[tag] || '/images/placeholders/default.svg')
+      photoGallery.push(getCuisineFallback(restaurant.id, restaurant.cuisine_tags))
     }
   }
 
@@ -293,7 +293,16 @@ export default function RestaurantPage({ params }: { params: Promise<{ id: strin
           {photoGallery.map((photo, i) => (
             <div key={i} className="flex-none w-full h-full snap-center relative">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={photo} alt={`${restaurant.name} ${i + 1}`} className="w-full h-full object-cover" />
+              <img
+                src={photo}
+                alt={`${restaurant.name} ${i + 1}`}
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  const img = e.target as HTMLImageElement
+                  const fb = getCuisineFallback(restaurant.id, restaurant.cuisine_tags)
+                  if (img.src !== fb) img.src = fb
+                }}
+              />
             </div>
           ))}
         </div>
