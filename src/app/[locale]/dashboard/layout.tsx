@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import Link from 'next/link'
-import { LayoutDashboard, UtensilsCrossed, Settings, LogOut, CalendarDays, ChevronRight, ShoppingBag, Sparkles, CreditCard, Tag, TrendingUp } from 'lucide-react'
+import { LayoutDashboard, UtensilsCrossed, Settings, LogOut, CalendarDays, ChevronRight, ShoppingBag, Sparkles, CreditCard, Tag, TrendingUp, Gift } from 'lucide-react'
 import { createClient } from '@/lib/supabase'
 import NotificationsBell from '@/components/NotificationsBell'
 
@@ -38,6 +38,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     { href: '/fr/dashboard/menu', label: 'Menu', icon: UtensilsCrossed },
     { href: '/fr/dashboard/promotions', label: 'Promotions', icon: Tag },
     { href: '/fr/dashboard/analytics', label: 'Analytics', icon: TrendingUp },
+    { href: '/fr/dashboard/fidelite', label: 'Fidélité', icon: Gift },
     { href: '/fr/dashboard/import', label: 'Import AI', icon: Sparkles },
     { href: '/fr/dashboard/billing', label: 'Facturation', icon: CreditCard },
     { href: '/fr/dashboard/settings', label: 'Paramètres', icon: Settings },

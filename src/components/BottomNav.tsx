@@ -2,14 +2,13 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { Search, Home, Heart, User, Globe, Tag } from 'lucide-react'
+import { Search, Home, Gift, User, Globe } from 'lucide-react'
 
 const NAV_ITEMS = [
   { segment: '', icon: Home, label: { fr: 'Accueil', ar: 'الرئيسية' } },
   { segment: 'restaurants', icon: Search, label: { fr: 'Restaurants', ar: 'مطاعم' } },
-  { segment: 'favoris', icon: Heart, label: { fr: 'Favoris', ar: 'مفضلة' } },
-  { segment: 'promotions', icon: Tag, label: { fr: 'Promos', ar: 'عروض' } },
-  { segment: 'auth/login', icon: User, label: { fr: 'Pro', ar: 'حسابي' } },
+  { segment: 'fidelite', icon: Gift, label: { fr: 'Fidélité', ar: 'نقاط' } },
+  { segment: 'compte', icon: User, label: { fr: 'Compte', ar: 'حسابي' } },
 ]
 
 export default function BottomNav() {

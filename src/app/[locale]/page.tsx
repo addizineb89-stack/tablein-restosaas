@@ -6,19 +6,19 @@ import { Search, MapPin, Star, ChevronRight, ArrowRight, UtensilsCrossed } from 
 import { createClient } from '@/lib/supabase'
 import BottomNav from '@/components/BottomNav'
 
-const CITIES = [
-  { name: 'Casablanca', slug: 'casablanca', emoji: '🏙️', count: '200+' },
-  { name: 'Marrakech', slug: 'marrakech', emoji: '🌴', count: '150+' },
-  { name: 'Rabat', slug: 'rabat', emoji: '🏛️', count: '80+' },
-  { name: 'Tanger', slug: 'tanger', emoji: '⚓', count: '60+' },
-  { name: 'Fès', slug: 'fes', emoji: '🕌', count: '70+' },
-  { name: 'Agadir', slug: 'agadir', emoji: '🌊', count: '50+' },
-  { name: 'Meknès', slug: 'meknes', emoji: '🏰', count: '30+' },
-  { name: 'Essaouira', slug: 'essaouira', emoji: '🌬️', count: '25+' },
-  { name: 'Kénitra', slug: 'kenitra', emoji: '🌿', count: '20+' },
-  { name: 'Oujda', slug: 'oujda', emoji: '🌄', count: '20+' },
-  { name: 'Tétouan', slug: 'tetouan', emoji: '🏔️', count: '15+' },
-  { name: 'El Jadida', slug: 'eljadida', emoji: '🏖️', count: '15+' },
+const CITIES_CONFIG = [
+  { name: 'Casablanca', slug: 'casablanca', emoji: '🏙️', cityName: 'Casablanca' },
+  { name: 'Marrakech', slug: 'marrakech', emoji: '🌴', cityName: 'Marrakech' },
+  { name: 'Rabat', slug: 'rabat', emoji: '🏛️', cityName: 'Rabat' },
+  { name: 'Tanger', slug: 'tanger', emoji: '⚓', cityName: 'Tanger' },
+  { name: 'Fès', slug: 'fes', emoji: '🕌', cityName: 'Fès' },
+  { name: 'Agadir', slug: 'agadir', emoji: '🌊', cityName: 'Agadir' },
+  { name: 'Meknès', slug: 'meknes', emoji: '🏰', cityName: 'Meknès' },
+  { name: 'Essaouira', slug: 'essaouira', emoji: '🌬️', cityName: 'Essaouira' },
+  { name: 'Kénitra', slug: 'kenitra', emoji: '🌿', cityName: 'Kénitra' },
+  { name: 'Oujda', slug: 'oujda', emoji: '🌄', cityName: 'Oujda' },
+  { name: 'Tétouan', slug: 'tetouan', emoji: '🏔️', cityName: 'Tétouan' },
+  { name: 'El Jadida', slug: 'eljadida', emoji: '🏖️', cityName: 'El Jadida' },
 ]
 
 const HOW_IT_WORKS = [
@@ -51,6 +51,7 @@ export default function HomePage() {
   const [search, setSearch] = useState('')
   const [topRestaurants, setTopRestaurants] = useState<Restaurant[]>([])
   const [promos, setPromos] = useState<Promo[]>([])
+  const [cityCounts, setCityCounts] = useState<Record<string, number>>({})
 
   useEffect(() => {
     const supabase = createClient()
@@ -62,6 +63,17 @@ export default function HomePage() {
       .eq('status', 'active').lte('start_date', new Date().toISOString().split('T')[0])
       .gte('end_date', new Date().toISOString().split('T')[0]).limit(6)
       .then(({ data }) => { if (data) setPromos(data as unknown as Promo[]) })
+
+    // Fetch real counts per city
+    supabase.from('restaurants').select('city').eq('is_active', true)
+      .then(({ data }) => {
+        if (!data) return
+        const counts: Record<string, number> = {}
+        for (const r of data) {
+          if (r.city) counts[r.city] = (counts[r.city] || 0) + 1
+        }
+        setCityCounts(counts)
+      })
   }, [])
 
   function handleSearch(e: React.FormEvent) {
@@ -116,7 +128,10 @@ export default function HomePage() {
             <h2 className="text-xl font-bold text-white">Explorez par ville</h2>
           </div>
           <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
-            {CITIES.map(city => (
+            {CITIES_CONFIG.map(city => {
+              const count = cityCounts[city.cityName] ?? 0
+              const label = count > 0 ? `${count} resto${count > 1 ? 's' : ''}` : '...'
+              return (
               <Link
                 key={city.slug}
                 href={`/${locale}/restaurants?city=${city.slug}`}
@@ -124,9 +139,10 @@ export default function HomePage() {
               >
                 <div className="text-3xl mb-2">{city.emoji}</div>
                 <p className="text-white text-xs font-semibold group-hover:text-primary-400 transition">{city.name}</p>
-                <p className="text-zinc-600 text-[10px] mt-0.5">{city.count} restos</p>
+                <p className="text-zinc-600 text-[10px] mt-0.5">{label}</p>
               </Link>
-            ))}
+            )})}
+
           </div>
         </section>
 
