@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { TrendingUp, Users, CalendarCheck, ChevronRight, Clock, Loader2, AlertCircle, ExternalLink, Copy, Check } from 'lucide-react'
+import { TrendingUp, Users, CalendarCheck, ChevronRight, Clock, Loader2, AlertCircle, ExternalLink, Copy, Check, Gift, Eye, Phone, MessageCircle } from 'lucide-react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase'
 import type { Reservation } from '@/lib/database.types'
@@ -40,6 +40,7 @@ export default function DashboardOverview() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState<string | null>(null)
+  const [contactStats, setContactStats] = useState<{ views: number; whatsapp: number; calls: number } | null>(null)
 
   useEffect(() => {
     async function load() {
@@ -102,6 +103,17 @@ export default function DashboardOverview() {
         },
       })
       setReservations((recentRes as ReservationWithSlot[] | null) ?? [])
+
+      // Fetch contact stats from analytics_events
+      try {
+        const res = await fetch(`/api/track?restaurant_id=${restoId}`)
+        if (res.ok) {
+          const data = await res.json()
+          const m = data.this_month ?? {}
+          setContactStats({ views: m.page_view ?? 0, whatsapp: m.whatsapp_click ?? 0, calls: m.call_click ?? 0 })
+        }
+      } catch { /* table may not exist yet */ }
+
       setLoading(false)
     }
     load()
@@ -175,6 +187,39 @@ export default function DashboardOverview() {
         <h1 className="text-3xl font-bold text-white mb-1">Dashboard</h1>
         <p className="text-zinc-400 text-sm">Bienvenue — voici le résumé de <span className="text-white font-medium">{restaurantName}</span>.</p>
       </div>
+
+      {/* Free launch banner */}
+      <div className="bg-gradient-to-r from-green-500/10 to-emerald-500/10 border border-green-500/20 rounded-2xl p-4 flex items-center gap-3">
+        <Gift size={20} className="text-green-400 flex-shrink-0" />
+        <div>
+          <p className="text-green-400 font-semibold text-sm">Tablein est gratuit pendant la phase de lancement</p>
+          <p className="text-zinc-500 text-xs mt-0.5">Profitez de toutes les fonctionnalités sans aucun engagement ni carte bancaire.</p>
+        </div>
+      </div>
+
+      {/* Contact stats from Tablein */}
+      {contactStats !== null && (
+        <div>
+          <h2 className="text-sm font-semibold text-zinc-400 uppercase tracking-wide mb-3">Ce mois via Tablein</h2>
+          <div className="grid grid-cols-3 gap-3">
+            {[
+              { label: 'Vues de page', value: contactStats.views, icon: Eye, color: 'text-purple-400', bg: 'bg-purple-500/10' },
+              { label: 'Clics WhatsApp', value: contactStats.whatsapp, icon: MessageCircle, color: 'text-[#25D366]', bg: 'bg-[#25D366]/10' },
+              { label: 'Appels', value: contactStats.calls, icon: Phone, color: 'text-blue-400', bg: 'bg-blue-500/10' },
+            ].map(s => (
+              <div key={s.label} className={`${s.bg} border border-zinc-800 rounded-2xl p-4 text-center`}>
+                <s.icon size={20} className={`${s.color} mx-auto mb-2`} />
+                <p className="text-2xl font-bold text-white">{s.value}</p>
+                <p className="text-xs text-zinc-500 mt-0.5">{s.label}</p>
+              </div>
+            ))}
+          </div>
+          {(contactStats.views + contactStats.whatsapp + contactStats.calls) === 0 && (
+            <p className="text-xs text-zinc-600 mt-2">Les statistiques de contact apparaîtront dès que des visiteurs verront votre page.</p>
+          )}
+        </div>
+      )}
+
 
       {/* Liens publics */}
       {restaurantId && (
